@@ -21,7 +21,9 @@ export default function useMineTimeAnalytics({ selectedWeek, range, currentUser,
     setLoading(true);
     setError('');
     const params = { scope, ...period };
-    if (scope === 'mine' && selectedUserId) params.userId = selectedUserId;
+    if (scope === 'mine' && selectedUserId && String(selectedUserId) !== String(currentUser.id)) {
+      params.userId = selectedUserId;
+    }
     if (clientType) params.clientType = clientType;
 
     axios.get('/api/dashboard', { params })

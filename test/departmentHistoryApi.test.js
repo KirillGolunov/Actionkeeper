@@ -36,6 +36,8 @@ test('dated department APIs enforce historical editing, atomic batches, split-we
   assert.equal(hours(dashboardA),6);assert.equal(hours(dashboardB),3);
   assert.equal(dashboardA.timeSeries.periods.find(p=>p.startDate==='2026-01-05').categories.find(c=>c.key==='internal_project').hours,6);
   assert.equal(hours(await api('GET',`/api/dashboard?scope=company&${dashboardQuery}`,admin)),9);
+  await api('GET',`/api/dashboard?scope=mine&userId=4&${dashboardQuery}`,employee,undefined,403);
+  assert.equal(hours(await api('GET',`/api/dashboard?scope=mine&${dashboardQuery}`,employee)),9);
   assert.equal(hours(await api('GET',`/api/dashboard?scope=mine&userId=4&${dashboardQuery}`,admin)),9);
   assert.equal(hours(await api('GET',`/api/dashboard?scope=department&departmentId=${a.id}&startDate=2026-02-01&endDate=2026-02-28`,ta)),0);
   await api('GET',`/api/dashboard?scope=department&departmentId=${a.id}&startDate=2026-01-01&endDate=2026-01-31`,tb,undefined,403);
