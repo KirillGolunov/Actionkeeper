@@ -1,4 +1,18 @@
 import { createRefreshLoader } from './refreshLoader';
+
+test('an immediate stop and restart only dispatches the live request', async () => {
+  const request = jest.fn().mockResolvedValue('fresh');
+  const options = { environment: null, request, onSuccess: jest.fn(), onError: jest.fn() };
+  const first = createRefreshLoader(options);
+  const pending = first.start();
+  first.stop();
+  const next = createRefreshLoader(options);
+  await Promise.all([pending, next.start()]);
+  next.stop();
+  expect(request).toHaveBeenCalledTimes(1);
+  expect(options.onSuccess).toHaveBeenCalledWith('fresh');
+  expect(options.onError).not.toHaveBeenCalled();
+});
 const flush = async () => { for(let i=0;i<8;i++) await Promise.resolve(); };
 const failure = (status=400,data='400 Bad Request') => ({response:{status,data}});
 beforeEach(()=>jest.useFakeTimers());afterEach(()=>jest.useRealTimers());
