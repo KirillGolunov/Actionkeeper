@@ -21,7 +21,10 @@ export function createRefreshLoader({ request, onSuccess, onError, intervalMs = 
         controller = new AbortController();
         const attemptController = controller;
         const result = await Promise.race([
-          Promise.resolve().then(() => request(attemptController.signal)),
+          Promise.resolve().then(() => {
+            // Cleanup can cancel this attempt before the microtask runs.
+            if (!attemptController.signal.aborted) return request(attemptController.signal);
+          }),
           new Promise((_, reject) => { deadline = setTimeout(() => {
             const error = Object.assign(new Error('Background GET timed out'), { code: 'ETIMEDOUT' });
             reject(error); attemptController.abort();
